@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /web/admin/
 
 Sitemap: https://ap-sports.github.io/web/sitemap.xml
