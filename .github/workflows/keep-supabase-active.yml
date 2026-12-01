@@ -1,0 +1,27 @@
+name: Keep Supabase project active
+
+on:
+  schedule:
+    # Dos consultas diarias (09:17 y 21:17, hora de Argentina).
+    - cron: "17 12,0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-activity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar un producto activo en Supabase
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || (echo "Falta configurar SUPABASE_URL" && exit 1)
+          test -n "$SUPABASE_KEY" || (echo "Falta configurar SUPABASE_PUBLISHABLE_KEY" && exit 1)
+          curl --fail --silent --show-error --retry 3 \
+            "$SUPABASE_URL/rest/v1/productos?select=id&activo=eq.true&limit=1" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_KEY" \
+            -H "Accept: application/json"
